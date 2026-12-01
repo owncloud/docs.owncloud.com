@@ -92,6 +92,34 @@ See the xref:ocis:admin:migration/upgrading-ocis.adoc[Migration and Upgrade, win
 * The `posix` storage driver has been completely removed without replacement. If you are using the `posix` driver, you *must* migrate to `decomposedfs` before upgrading to 9.0. All `STORAGE_USERS_POSIX_*` environment variables are removed and will cause an error if set. See the xref:ocis:admin:migration/upgrading-ocis.adoc[Upgrading Infinite Scale, window=_blank] guide for details.
 * The `owncloudsql` storage driver has been completely removed. All related environment variables across the `auth-basic`, `users`, `groups`, `sharing`, and `storage-users` services are removed.
 
+== Infinite Scale 8.2.4 (Production)
+
+Please find the most important changes described here or refer to the changelog for a complete list of changes see: {ocis-releases-url}/v8.2.4[Changes in 8.2.4, window=_blank]
+
+[discrete]
+=== Issues Fixed
+
+This release contains security updates, performance improvements and bugfixes.
+
+* Bugfix: Remove stale group shares in the share manager. Stale share IDs in the group cache caused redundant uploads on every share listing. The share manager now cleans up stale entries, fixes several races under concurrent access, and batches share removals to reduce storage round-trips: https://github.com/owncloud/ocis/pull/13561[#13561]
+
+* Bugfix: Make share cache locks cancellable. Requests waiting for a jsoncs3 share-cache lock now give up when their context is cancelled, preventing lock pile-up under load: https://github.com/owncloud/ocis/pull/13597[#13597]
+
+* Bugfix: Use a dedicated ICAP client per scan in the antivirus service. This only affects deployments using `ANTIVIRUS_SCANNER_TYPE=icap`: https://github.com/owncloud/ocis/pull/13387[#13387]
+
+* Bugfix: Web viewer apps (e.g. the PDF viewer) now validate that the requested file type is supported before loading the file and show an error message otherwise: https://github.com/owncloud/ocis/pull/13585[#13585]
+
+* Bugfix: Mountpoint drives in `/graph/v1.0/me/drives` now carry a `root.eTag`, enabling clients to detect changes in shared folders by comparing drive root etags: https://github.com/owncloud/ocis/pull/13597[#13597]
+
+* Performance: The file metadata cache now keeps a process-local layer of already decoded node attributes, reducing decode overhead on every cache read: https://github.com/owncloud/ocis/pull/13597[#13597]
+
+* Performance: Listing storage spaces no longer reads the type of every space root from disk and parses grants more efficiently, speeding up `/graph/v1.0/me/drives`: https://github.com/owncloud/ocis/pull/13597[#13597]
+
+* Enhancement: The `ocis_full` and `ocis_ocm` deployment examples now ship a hardened Collabora configuration: Collabora is restricted to the hosts it needs, runs on a dedicated internal network, and the admin console requires explicit credentials. If you use these examples, set `COLLABORA_ADMIN_USER` and `COLLABORA_ADMIN_PASSWORD` in your `.env` file: https://github.com/owncloud/ocis/pull/13389[#13389]
+
+* Security:
+** Updated `github.com/crewjam/saml` to v0.5.2, `github.com/gobwas/ws` to v1.5.0 and `github.com/russellhaering/goxmldsig` to v1.6.1 to address known vulnerabilities: https://github.com/owncloud/ocis/pull/13575[#13575]
+
 == Infinite Scale 8.2.3 (Production)
 
 Please find the most important changes described here or refer to the changelog for a complete list of changes see: {ocis-releases-url}/v8.2.3[Changes in 8.2.3, window=_blank]
