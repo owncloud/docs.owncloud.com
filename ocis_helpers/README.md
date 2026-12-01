@@ -256,10 +256,12 @@ Examples:
 
 **First switch to the relevant branch in the ocis repo and use the version as option in the `ocis_helpers` command. The versions must match!**
 
-As there may be changes to Go dependencies during development or between versions, updating the Go dependencies may be necessary. When running `ocis_helpers <version> <task>`, you will be notified by the following message: `go: updates to go.mod needed; to update it`. Run `go mod tidy` to update the dependencies for this version. These changes are tracked and must be committed and merged for that version. This is one of the reasons why versions must match.
+As there may be changes to Go dependencies during development or between versions, updating the Go dependencies may be necessary. When running `ocis_helpers <version> <task>`, you will be notified by the following message: `go: updates to go.mod needed; to update it`. Run `go mod tidy` to update the dependencies for this version. This is one of the reasons why versions must match.
 
 * In `ocis/master`, dependency changes may happen from time to time.
 * In `ocis/stable-<version>`, dependency changes can happen when there are backports from master for whatever reason. Usually, there will be no dependency change for this version post creating the branch, but this is not guaranteed.
+
+**Only commit `go.mod`, `go.sum`, and the rebuilt binary when the work targets the latest stable version.** `go.mod`/`go.sum` always represent the latest version's dependency state in the repo. If you need to run a task for an older version (e.g. re-generating 8.2 envvars while 9.0 is the latest stable), run `go mod tidy` + `go build` locally to make the helper work — but do **not** commit those changes. Revert `go.mod`, `go.sum`, and the binary after finishing so they stay aligned with the latest stable version.
 
 **IMPORTANT**: Do **not** delete `tools.go` and always check the result of `go mod tidy`.\
 `go mod tidy` only keeps dependencies that are imported by files of this module. The ocis packages, however, are imported by the intermediate go code which is generated into the `output` folder that lies outside of this module. Without `tools.go`, which lists those imports for `go mod tidy` to see, the requirement gets dropped and every task using the intermediate code fails with:
@@ -292,8 +294,8 @@ The following tasks need to be issued:
 
 * **Before** a new `stable-x.y` is created:
   * Use the `identify_envvar_placeholder_names.sh` script to check if any environment variables in the ocis repo need to be updated to regular SemVer for the upcoming stable release.
-    * Please note that the version to be set must be in the format `<major>.<minor>.0`.\
-    The patch release is always set to 0 (zero)! Any issues found must be updated in the ocis repo immediately - before the stable branch is created.
+    * Please note that the `introductionVersion` in the ocis source must be in the format `<major>.<minor>.0`.\
+    The patch release is always set to 0 (zero) in the ocis source! Any issues found must be updated in the ocis repo immediately - before the stable branch is created.
     * Please note, that before you can continue, the changes in ocis must be merged and backported to the stable branch if required! 
   * `ocis_helpers <version> services`
   * `ocis_helpers <version> rogue` and\
@@ -338,6 +340,8 @@ To create the `added, deprecated and removed` environment variables adoc files f
 
 * Check the versions set in the `delta_config.yaml` file of the version you are processing and adapt if required.\
   The file is located in `content/ocis/<version>/services/persistent_files/`. Note that the `versionNew` key must match the version you pass on the command line, else the task aborts.
+  * `toVersion` must be in `m.m.0` format for initial releases. For patch releases (e.g., when envvars change in a backport), `toVersion` may be set to the actual patch (e.g. `"8.2.3"`) to record which release triggered the update — the helper normalizes it to `m.m.0` internally for all comparisons and printed output. The file header and the delta file content will always show `m.m.0`; `nameComponent` (the filename) is unaffected.
+  * When `toVersion` carries a non-zero patch, do **not** add `m.m.0` to `extraExcludePattern` — the normalization handles the match.
   * Any changes of the yaml config must be part of the commit. Which eases a possible post-merge re-run.
 
 * Run `ocis_helpers <version> deltas`.

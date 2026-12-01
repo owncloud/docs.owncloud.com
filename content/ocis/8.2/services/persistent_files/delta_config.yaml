@@ -44,7 +44,3 @@ defaultExcludePattern:
 extraExcludePattern:
 #  - ""
   - "9.0.0"
-  # 8.2.0 env vars (introduced in the base 8.2.0 release, not in a patch) are out of scope
-  # for the added table when toVersion is set to a 8.2.x patch. Exclude them here so the
-  # added table does not report them as out-of-scope if regenerated in the future.
-  - "8.2.0"

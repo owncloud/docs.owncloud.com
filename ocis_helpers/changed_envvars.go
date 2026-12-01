@@ -451,6 +451,20 @@ func (l *EnvVarList) add(key string, value EnvVar) {
 	l.values[key] = value
 }
 
+// normalizeToBase returns the major.minor.0 form of a semver string.
+// "8.2.3" → "8.2.0"; already-normalized "9.0.0" is returned unchanged.
+// ocis stable branches carry no patch segment ("stable-m.m"), so introductionVersion
+// in the source is always tagged m.m.0. toVersion in delta_config.yaml may carry a
+// non-zero patch to record which release triggered the docs update; normalizing it here
+// aligns the comparison and all printed output with the docs convention.
+func normalizeToBase(version string) string {
+	parts := strings.SplitN(version, ".", 3)
+	if len(parts) == 3 {
+		return parts[0] + "." + parts[1] + ".0"
+	}
+	return version
+}
+
 // getAdded collects the envvars introduced with the target version.
 // envvars carrying an unexpected introduction version are returned separately,
 // so are global envvars that are already present in the base version
@@ -474,8 +488,9 @@ func getAdded(fileOld *EnvVarList, fileNew *EnvVarList, excludePattern []string,
 				continue
 			}
 		}
-		// the requirement says that we only want to catch the target version
-		if value.IntroductionVersion == toVersion {
+		// compare against the normalized base (m.m.0) so a toVersion like "8.2.3"
+		// correctly matches introductionVersion values tagged "8.2.0" in the ocis source
+		if value.IntroductionVersion == normalizeToBase(toVersion) {
 			addedWith.add(key, value)
 		} else {
 			// but if we find another version, we should add it to another list which later can be printed
@@ -600,7 +615,7 @@ func createAdocStart(typeText string, fromVersion string, toVersion string, crea
 |===
 | Service | Variable | Description | %s
 
-`, typeText, fromVersion, toVersion, creationDate, columns, closing)
+`, typeText, fromVersion, normalizeToBase(toVersion), creationDate, columns, closing)
 }
 
 // createAdocEnd closes the table
