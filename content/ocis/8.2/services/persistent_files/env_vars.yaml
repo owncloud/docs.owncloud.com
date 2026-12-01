@@ -6449,10 +6449,10 @@ IDM_ADMIN_USER_ID:
   removalVersion: ""
   deprecationInfo: ""
 IDM_CREATE_DEMO_USERS:
-  name: IDM_CREATE_DEMO_USERS
+  name: SETTINGS_SETUP_DEFAULT_ASSIGNMENTS;IDM_CREATE_DEMO_USERS
   defaultValue: "false"
   type: bool
-  description: Flag to enable or disable the creation of the demo users.
+  description: The default role assignments the demo users should be setup.
   introductionVersion: pre5.0
   deprecationVersion: ""
   removalVersion: ""
@@ -9610,7 +9610,10 @@ OCIS_MAX_CONCURRENCY:
     of concurrent requests the service will handle. | Maximum number of concurrent
     go-routines. Higher values can potentially get work done faster but will also
     cause more load on the system. Values of 0 or below will be ignored and the default
-    value of 100 will be used.
+    value of 100 will be used. | Maximum number of concurrent go-routines. Higher
+    values can potentially get work done faster but will also cause more load on the
+    system. Values of 0 or below will be ignored and the default value will be used.
+    The removal of shares always uses at least 3 concurrent go-routines.
   introductionVersion: pre5.0
   deprecationVersion: ""
   removalVersion: ""
@@ -13487,7 +13490,8 @@ SHARING_USER_JSONCS3_MAX_CONCURRENCY:
   type: int
   description: Maximum number of concurrent go-routines. Higher values can potentially
     get work done faster but will also cause more load on the system. Values of 0
-    or below will be ignored and the default value will be used.
+    or below will be ignored and the default value will be used. The removal of shares
+    always uses at least 3 concurrent go-routines.
   introductionVersion: 7.0.0
   deprecationVersion: ""
   removalVersion: ""

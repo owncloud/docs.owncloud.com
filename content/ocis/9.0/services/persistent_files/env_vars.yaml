@@ -10146,7 +10146,10 @@ OCIS_MAX_CONCURRENCY:
     of concurrent requests the service will handle. | Maximum number of concurrent
     go-routines. Higher values can potentially get work done faster but will also
     cause more load on the system. Values of 0 or below will be ignored and the default
-    value of 100 will be used.
+    value of 100 will be used. | Maximum number of concurrent go-routines. Higher
+    values can potentially get work done faster but will also cause more load on the
+    system. Values of 0 or below will be ignored and the default value will be used.
+    The removal of shares always uses at least 3 concurrent go-routines.
   introductionVersion: pre5.0
   deprecationVersion: ""
   removalVersion: ""
@@ -13351,6 +13354,19 @@ SEARCH_EXTRACTOR_CS3SOURCE_INSECURE:
   deprecationVersion: ""
   removalVersion: ""
   deprecationInfo: ""
+SEARCH_EXTRACTOR_FAILED_RETRY_INTERVAL:
+  name: SEARCH_EXTRACTOR_FAILED_RETRY_INTERVAL
+  defaultValue: 0s
+  type: Duration
+  description: How long a space (re)index walk leaves a file alone after its content
+    extraction failed, as long as the file has not changed. Until then the file is
+    indexed by its name and metadata only. A changed file is always extracted again.
+    For example '24h'. Set to 0 to retry such files on every walk. See the Environment
+    Variable Types description for more details.
+  introductionVersion: 9.0.0
+  deprecationVersion: ""
+  removalVersion: ""
+  deprecationInfo: ""
 SEARCH_EXTRACTOR_MAX_CONSECUTIVE_FAILURES:
   name: SEARCH_EXTRACTOR_MAX_CONSECUTIVE_FAILURES
   defaultValue: "5"
@@ -14466,7 +14482,8 @@ SHARING_USER_JSONCS3_MAX_CONCURRENCY:
   type: int
   description: Maximum number of concurrent go-routines. Higher values can potentially
     get work done faster but will also cause more load on the system. Values of 0
-    or below will be ignored and the default value will be used.
+    or below will be ignored and the default value will be used. The removal of shares
+    always uses at least 3 concurrent go-routines.
   introductionVersion: 7.0.0
   deprecationVersion: ""
   removalVersion: ""
