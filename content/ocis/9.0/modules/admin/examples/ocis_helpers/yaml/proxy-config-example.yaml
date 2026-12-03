@@ -236,6 +236,8 @@ mfa:
   auth_level_name:
   - advanced
   session_duration: 3600
+  enforce_session_duration: true
+  time_claim: auth_time
 multi_instance:
   enabled: false
   instanceid: ""

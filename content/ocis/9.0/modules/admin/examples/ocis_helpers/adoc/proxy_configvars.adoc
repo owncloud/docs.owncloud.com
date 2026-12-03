@@ -6,7 +6,7 @@
 
 ifeval::[{show-deprecation} == true]
 
-[#deprecation-note-2026-11-13-11-05-23]
+[#deprecation-note-2026-12-03-13-44-18]
 [caption=]
 .Deprecation notes for the proxy service
 [width="100%",cols="~,~,~,~",options="header"]
@@ -348,7 +348,7 @@ A list of nodes to access the configured store. This has no effect when 'memory'
 
 a|`OCIS_CACHE_DATABASE` +
 `PROXY_OIDC_USERINFO_CACHE_DATABASE` +
-xref:deprecation-note-2026-11-13-11-05-23[Deprecation Note]
+xref:deprecation-note-2026-12-03-13-44-18[Deprecation Note]
 a| [subs=-attributes]
 ++9.0.0 ++
 a| [subs=-attributes]
@@ -1081,7 +1081,29 @@ a| [subs=-attributes]
 a| [subs=-attributes]
 ++3600 ++
 a| [subs=-attributes]
-The duration in seconds that a multi-factor authentication session is valid for non-OIDC requests. Defaults to 3600 (1 hour).
+The duration in seconds that a multi-factor authentication session is valid. With 'enforce_session_duration' enabled, MFA is denied once the time in the 'time_claim' is older than this. It also limits how long requests without OIDC claims, like signed URLs, inherit the MFA status. Defaults to 3600 (1 hour).
+
+a|`OCIS_MFA_ENFORCE_SESSION_DURATION` +
+
+a| [subs=-attributes]
+++9.0.0 ++
+a| [subs=-attributes]
+++bool ++
+a| [subs=-attributes]
+++true ++
+a| [subs=-attributes]
+Deny MFA once the multi-factor authentication is older than 'session_duration', based on the time in the 'time_claim'. If disabled, MFA only depends on the ACR claim and lasts as long as the access token is accepted. Requires the identity provider to provide the claim in the access token.
+
+a|`OCIS_MFA_TIME_CLAIM` +
+
+a| [subs=-attributes]
+++9.0.0 ++
+a| [subs=-attributes]
+++string ++
+a| [subs=-attributes]
+++auth_time ++
+a| [subs=-attributes]
+The claim that holds the time the multi-factor authentication was performed, as POSIX timestamp in seconds. Not the time the token was issued ('iat'), which changes on every token refresh. Nested claims can be accessed using '.' as separator. Defaults to the standard OIDC claim 'auth_time'.
 
 a|`OCIS_MULTI_INSTANCE_ENABLED` +
 

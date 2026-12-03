@@ -53,6 +53,7 @@ extractor:
     tika_url: http://127.0.0.1:9998
     clean_stop_words: true
   max_consecutive_failures: 5
+  failed_retry_interval: 0s
 content_extraction_size_limit: 20971520
 service_account:
   service_account_id: ""

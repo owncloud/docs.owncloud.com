@@ -342,6 +342,17 @@ ACTIVITYLOG_TRANSLATION_PATH:
   deprecationVersion: ""
   removalVersion: ""
   deprecationInfo: ""
+ANTIVIRUS_CLAMAV_SCAN_TIMEOUT:
+  name: ANTIVIRUS_CLAMAV_SCAN_TIMEOUT
+  defaultValue: 5m0s
+  type: Duration
+  description: Scan timeout for the ClamAV client. Defaults to '5m' (5 minutes). After
+    the timeout, the scan attempt fails and postprocessing retries it with backoff.
+    See the Environment Variable Types description for more details.
+  introductionVersion: 9.0.0
+  deprecationVersion: ""
+  removalVersion: ""
+  deprecationInfo: ""
 ANTIVIRUS_CLAMAV_SOCKET:
   name: ANTIVIRUS_CLAMAV_SOCKET
   defaultValue: /run/clamav/clamd.ctl
@@ -6853,10 +6864,10 @@ IDM_ADMIN_USER_ID:
   removalVersion: ""
   deprecationInfo: ""
 IDM_CREATE_DEMO_USERS:
-  name: SETTINGS_SETUP_DEFAULT_ASSIGNMENTS;IDM_CREATE_DEMO_USERS
+  name: IDM_CREATE_DEMO_USERS
   defaultValue: "false"
   type: bool
-  description: The default role assignments the demo users should be setup.
+  description: Flag to enable or disable the creation of the demo users.
   introductionVersion: pre5.0
   deprecationVersion: ""
   removalVersion: ""
@@ -10188,6 +10199,21 @@ OCIS_MFA_ENABLED:
   deprecationVersion: ""
   removalVersion: ""
   deprecationInfo: ""
+OCIS_MFA_ENFORCE_SESSION_DURATION:
+  name: OCIS_MFA_ENFORCE_SESSION_DURATION
+  defaultValue: "true"
+  type: bool
+  description: Deny MFA once the multi-factor authentication is older than 'session_duration',
+    based on the time in the 'time_claim'. If disabled, MFA only depends on the ACR
+    claim and lasts as long as the access token is accepted. Requires the identity
+    provider to provide the claim in the access token. | Let the web UI ask for MFA
+    again once the multi-factor authentication is older than 'session_duration', based
+    on the time in the 'time_claim' of the access token. Must match the setting of
+    the proxy service.
+  introductionVersion: 9.0.0
+  deprecationVersion: ""
+  removalVersion: ""
+  deprecationInfo: ""
 OCIS_MFA_SESSION_DURATION:
   name: OCIS_MFA_SESSION_DURATION
   defaultValue: "3600"
@@ -10195,8 +10221,30 @@ OCIS_MFA_SESSION_DURATION:
   description: The duration in seconds that a multi-factor authentication session
     is valid. After this time the user will be prompted to re-authenticate. Defaults
     to 3600 (1 hour). | The duration in seconds that a multi-factor authentication
-    session is valid for non-OIDC requests. Defaults to 3600 (1 hour).
+    session is valid for non-OIDC requests. Defaults to 3600 (1 hour). | The duration
+    in seconds that a multi-factor authentication session is valid. With 'enforce_session_duration'
+    enabled, MFA is denied once the time in the 'time_claim' is older than this. It
+    also limits how long requests without OIDC claims, like signed URLs, inherit the
+    MFA status. Defaults to 3600 (1 hour). | The duration in seconds that a multi-factor
+    authentication session is valid. The web UI asks for MFA again once it is older
+    than this. Defaults to 3600 (1 hour).
   introductionVersion: 7.3.0
+  deprecationVersion: ""
+  removalVersion: ""
+  deprecationInfo: ""
+OCIS_MFA_TIME_CLAIM:
+  name: OCIS_MFA_TIME_CLAIM
+  defaultValue: auth_time
+  type: string
+  description: The claim that holds the time the multi-factor authentication was performed,
+    as POSIX timestamp in seconds. Not the time the token was issued ('iat'), which
+    changes on every token refresh. Nested claims can be accessed using '.' as separator.
+    Defaults to the standard OIDC claim 'auth_time'. | The access token claim that
+    holds the time the multi-factor authentication was performed, as POSIX timestamp
+    in seconds. Not the time the token was issued ('iat'), which changes on every
+    token refresh. Nested claims can be accessed using '.' as separator. Must match
+    the setting of the proxy service. Defaults to the standard OIDC claim 'auth_time'.
+  introductionVersion: 9.0.0
   deprecationVersion: ""
   removalVersion: ""
   deprecationInfo: ""

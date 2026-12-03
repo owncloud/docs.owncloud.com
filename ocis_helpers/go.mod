@@ -101,7 +101,7 @@ require (
 	github.com/nxadm/tail v1.4.8 // indirect
 	github.com/oklog/run v1.2.0 // indirect
 	github.com/owncloud/libre-graph-api-go v1.0.5-0.20260216101009-eeac018af245 // indirect
-	github.com/owncloud/reva/v2 v2.0.0-20261130141110-3e6ef350b304 // indirect
+	github.com/owncloud/reva/v2 v2.0.0-20261202143701-2f2dde0f7b0e // indirect
 	github.com/oxtoacart/bpool v0.0.0-20190530202638-03653db5a59c // indirect
 	github.com/patrickmn/go-cache v2.1.0+incompatible // indirect
 	github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58 // indirect

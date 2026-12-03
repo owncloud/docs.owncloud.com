@@ -1,7 +1,7 @@
 // # Added Variables between oCIS 8.2.0 and oCIS 9.0.0
 // commenting the headline to make it better includable
 
-// table created per 2026.11.13
+// table created per 2026.12.03
 // the table should be recreated/updated on source () changes
 
 [width="100%",cols="~,~,~,~",options="header"]
@@ -22,6 +22,16 @@
 | OCIS_LDAP_USER_SCHEMA_SURNAME
 | LDAP Attribute to use for the surname of users.
 | sn
+
+| 
+| OCIS_MFA_ENFORCE_SESSION_DURATION
+| Deny MFA once the multi-factor authentication is older than 'session_duration', based on the time in the 'time_claim'. If disabled, MFA only depends on the ACR claim and lasts as long as the access token is accepted. Requires the identity provider to provide the claim in the access token.
+| true
+
+| 
+| OCIS_MFA_TIME_CLAIM
+| The claim that holds the time the multi-factor authentication was performed, as POSIX timestamp in seconds. Not the time the token was issued ('iat'), which changes on every token refresh. Nested claims can be accessed using '.' as separator. Defaults to the standard OIDC claim 'auth_time'.
+| auth_time
 
 | 
 | OCIS_MULTI_INSTANCE_GUEST_ROLE_MAPPING
@@ -64,6 +74,11 @@
 | 
 
 | xref:{s-path}/antivirus.adoc[Antivirus]
+| ANTIVIRUS_CLAMAV_SCAN_TIMEOUT
+| Scan timeout for the ClamAV client. Defaults to '5m' (5 minutes). After the timeout, the scan attempt fails and postprocessing retries it with backoff. See the Environment Variable Types description for more details.
+| 5m0s
+
+| 
 | ANTIVIRUS_EVENTS_CREDS
 | Content of a NATS .creds file with a user JWT and an NKey seed. Use it to authenticate with the events broker when NATS runs in JWT (operator) mode. A service-specific variable takes precedence over a global variable. In the same scope, the content takes precedence over the path of a .creds file. When set, the service does not use the username and the password. Exception: a service-specific username and password take precedence over the global OCIS_NATS_CREDS and OCIS_NATS_CREDS_FILE variables when both have a value.
 | 
@@ -263,7 +278,7 @@
 | How long a grpc client connection with an ongoing request may stay silent before the server is pinged to check whether it is still answering. Set a duration like '20s' to enable detection of unresponsive peers. Leaving it unset, or at '0', sends no pings at all, which is grpc's own default. Values below '10s' are raised to '10s' by grpc. Make sure to include the unit suffix, a bare number is not a valid duration.
 | 0s
 
-|
+| 
 | GRPC_CLIENT_KEEPALIVE_TIMEOUT
 | How long a grpc client waits for the answer to a keepalive ping before it considers the connection dead and fails all requests on it. Defaults to '10s'. Has no effect unless GRPC_CLIENT_KEEPALIVE_TIME is set. See GRPC_CLIENT_KEEPALIVE_TIME.
 | 0s
@@ -467,6 +482,11 @@
 | SEARCH_EVENTS_CREDS_FILE
 | Path to a NATS .creds file with a user JWT and an NKey seed. Use it to authenticate with the events broker when NATS runs in JWT (operator) mode. When set, the service does not use the username and the password. Exception: a service-specific username and password take precedence over the global OCIS_NATS_CREDS and OCIS_NATS_CREDS_FILE variables when both have a value. The service reads the file again on each reconnect.
 | 
+
+| 
+| SEARCH_EXTRACTOR_FAILED_RETRY_INTERVAL
+| How long a space (re)index walk leaves a file alone after its content extraction failed, as long as the file has not changed. Until then the file is indexed by its name and metadata only. A changed file is always extracted again. For example '24h'. Set to 0 to retry such files on every walk. See the Environment Variable Types description for more details.
+| 0s
 
 | 
 | SEARCH_EXTRACTOR_MAX_CONSECUTIVE_FAILURES

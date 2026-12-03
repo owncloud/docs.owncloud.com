@@ -165,5 +165,8 @@ mfa:
   enabled: false
   auth_level_names:
   - advanced
+  session_duration: 3600
+  enforce_session_duration: true
+  time_claim: auth_time
 enable_vault_mode: false
 default_vault_share_expiration_days: 30
