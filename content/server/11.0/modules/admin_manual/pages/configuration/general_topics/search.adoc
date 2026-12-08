@@ -4,10 +4,12 @@
 :description: ownCloud offers the ability to use full text search via the Full Text Search app connecting to an Elasticsearch Server. This allows users to search not only for file names but also for content within files stored in ownCloud.
 
 :elastic-search-url: https://www.elastic.co/elasticsearch/
-:elastic-search-install-url: https://www.elastic.co/guide/en/elastic-stack/7.17/index.html
+:elastic-search-install-url: https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch
 :search_elastic-app-url: https://github.com/owncloud/search_elastic
+:search_elastic-releases-url: https://github.com/owncloud/search_elastic/releases
 :simple-query-string-query-url: https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-simple-query-string-query.html
-:ingest-url: https://www.elastic.co/guide/en/elasticsearch/plugins/current/ingest-attachment.html
+:ingest-url: https://www.elastic.co/docs/reference/ingest-processor/attachment
+:ingest-plugin-7-url: https://www.elastic.co/guide/en/elasticsearch/plugins/7.17/ingest-attachment.html
 :create-api-key-url: https://www.elastic.co/guide/en/elasticsearch/reference/current/security-api-create-api-key.html#security-api-create-api-key
 
 == Introduction
@@ -16,21 +18,17 @@
 
 The {search_elastic-app-url}[Full Text Search] app integrates full text search into ownCloud, powered by Elasticsearch. This document describes how to setup the ownCloud part of the Full Text Search app.
 
-NOTE: The Full Text Search app (`search_elastic`) is not bundled with ownCloud, and no release for ownCloud 11 is available yet.
+NOTE: The Full Text Search app (`search_elastic`) is not bundled with ownCloud. Version 2.5.0 is the first release for ownCloud 11. Download `search_elastic.tar.gz` from the {search_elastic-releases-url}[GitHub releases page] and install it as described in xref:installation/apps/apps_management_installation.adoc#installing-apps-manually[Installing Apps Manually], then enable it as described in xref:installation[Installation] below.
 
 == Prerequisites
 
-. A fully functioning {elastic-search-url}[Elasticsearch Server]. Follow the {elastic-search-install-url}[Installation and Upgrade Guide] for your environment.
+. A fully functioning {elastic-search-url}[Elasticsearch Server]. Follow the {elastic-search-install-url}[installation guide] for your environment.
 +
-[NOTE]
-====
-With version >=2.0.0 of the app:
+NOTE: Version 2.5.0 of the app requires ownCloud 11 and PHP 8.3 and is tested with Elasticsearch 7.17 and 8.19. On ownCloud 10, use version 2.4.0.
 
-* Elasticsearch version > 7 is required and has been tested
-* and is supported up to version 8.6.2 though newer versions may work without any issues.
-====
-
-. The {ingest-url}[Ingest Attachment Processor Plugin] lets Elasticsearch extract metadata and text from over a thousand different file types such as PPT, XLS, PDF and more. To install the processor, run the following command _from your Elasticsearch installation directory_:
+. The {ingest-url}[attachment processor] lets Elasticsearch extract metadata and text from over a thousand different file types such as PPT, XLS, PDF and more. Elasticsearch 8.4 and later include it; there is nothing to install.
++
+On Elasticsearch 7.x it is the {ingest-plugin-7-url}[Ingest Attachment Processor Plugin]. To install it, run the following command _from your Elasticsearch installation directory_:
 +
 [source,bash]
 ----

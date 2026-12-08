@@ -104,6 +104,6 @@ These apps are not part of any tarball. Where a public release is available, dow
 * xref:configuration/files/external_storage/amazons3.adoc[External Storage: S3] +
 No release for ownCloud 11 is available yet.
 * xref:configuration/general_topics/search.adoc[Full Text Search] +
-No release for ownCloud 11 is available yet.
+Download it from the https://github.com/owncloud/search_elastic/releases[GitHub releases page].
 * xref:enterprise/authentication/kerberos.adoc[Kerberos] +
 Contact {oc-support-url}[ownCloud support] to obtain it.
