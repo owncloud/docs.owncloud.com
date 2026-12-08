@@ -28,7 +28,7 @@ NOTE: Version 2.5.0 of the app requires ownCloud 11 and PHP 8.3 and is tested wi
 
 . The {ingest-url}[attachment processor] lets Elasticsearch extract metadata and text from over a thousand different file types such as PPT, XLS, PDF and more. Elasticsearch 8.4 and later include it; there is nothing to install.
 +
-On Elasticsearch 7.x it is the {ingest-plugin-7-url}[Ingest Attachment Processor Plugin]. To install it, run the following command _from your Elasticsearch installation directory_:
+On older versions, including 7.x and 8.0 to 8.3, it is the {ingest-plugin-7-url}[Ingest Attachment Processor Plugin]. To install it, run the following command _from your Elasticsearch installation directory_:
 +
 [source,bash]
 ----
