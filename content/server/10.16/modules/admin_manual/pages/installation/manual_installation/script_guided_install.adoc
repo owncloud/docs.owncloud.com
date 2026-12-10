@@ -129,7 +129,7 @@ the old instance path is backed up by _renaming and adding a time stamp_. A new 
 The complete script based procedure might look like this (logged in as root user):
 
 * copy paste from below both scripts, and place them both in the current folder.
-* `wget https://download.owncloud.com/server/stable/owncloud-latest.tar.bz2 -O /tmp/owncloud-latest.tar.bz2`
+* `wget https://github.com/owncloud/core/releases/download/v10.16.8/owncloud-10.16.8.tar.bz2 -O /tmp/owncloud-latest.tar.bz2`
 * `sudo -u www-data /var/www/owncloud/occ maintenance:mode --on`
 * `bash ./instance.sh`
   - Do you want to secure your .htaccess files post installing/upgrade (y/N)? → `n` +

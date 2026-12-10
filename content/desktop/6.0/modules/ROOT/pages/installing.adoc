@@ -11,7 +11,8 @@
 :ubuntu-lts-url: https://wiki.ubuntu.com/LTS
 :gnome-extensions-url: https://extensions.gnome.org/extension/615/appindicator-support/
 :install-shell-integration-url: https://github.com/owncloud/client-desktop-install-shell-integration
-:client-download-url: https://download.owncloud.com/desktop/ownCloud/stable/
+:client-download-url: https://github.com/owncloud/client/releases
+:client-linux-repo-url: https://packages.owncloud.com/desktop
 
 include::partial$conditional_naming.adoc[]
 
@@ -426,7 +427,7 @@ image:installing/gnome-shell-extension-appindicator-selector.png[width=350]
 ifeval::["{targetbuild}" == "oc"]
 === Linux Native Installation
 
-Linux users will need to follow the instructions on the {client-download-url}[download, window=_blank] page to either install the package individually or via a packet manager. The Desktop App will display a notification when an update is available and updates are managed according the installation method selected.
+Linux users will need to follow the instructions on the {client-linux-repo-url}[package repository, window=_blank] page to either install the package individually or via a packet manager. The Desktop App will display a notification when an update is available and updates are managed according the installation method selected.
 
 endif::[]
 
@@ -487,7 +488,7 @@ Replace the URL from the example with the actual URL from the download page.
 +
 [source,bash,subs="attributes+"]
 ----
-wget {client-download-url}{url-version}/linux-appimage/{ini_name}-{client-version-appimage}.AppImage
+wget {client-download-url}/download/v{client-version}/{ini_name}-{client-version}.{oc_client-build}-x86_64.AppImage
 ----
 endif::[]
 

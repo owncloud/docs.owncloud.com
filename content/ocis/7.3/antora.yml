@@ -72,3 +72,7 @@ asciidoc:
 
     # used in depl-examples
     download-gh-directory-url: https://download-directory.github.io
+
+    # the url to download ocis
+    # used in the migration section for upgrading old binaries
+    ocis-downloadpage-url: 'https://github.com/owncloud/ocis/releases'
