@@ -2694,9 +2694,9 @@ The single binary is the best option to test the new Infinite Scale 1.0.0 Techni
 
 1. Download the binary +
     **Linux** +
-    `curl https://github.com/owncloud/ocis/releases/download/v1.0.0/ocis-1.0.0-linux-amd64 -o ocis` +
+    `curl -L https://github.com/owncloud/ocis/releases/download/v1.0.0/ocis-1.0.0-linux-amd64 -o ocis` +
     **MacOS** +
-    `curl https://github.com/owncloud/ocis/releases/download/v1.0.0/ocis-1.0.0-darwin-amd64 -o ocis`
+    `curl -L https://github.com/owncloud/ocis/releases/download/v1.0.0/ocis-1.0.0-darwin-amd64 -o ocis`
 
 2. Make it executable +
     `chmod +x ocis`

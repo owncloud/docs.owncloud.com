@@ -85,7 +85,7 @@ wget {oc-complete-base-url}/{oc-complete-name}.tar.bz2.sha256
 ----
 sudo md5sum -c {oc-complete-name}.tar.bz2.md5 < {oc-complete-name}.tar.bz2
  or
-sudo sha256sum -c {oc-complete-name}tar.bz2.sha256 < {oc-complete-name}.tar.bz2
+sudo sha256sum -c {oc-complete-name}.tar.bz2.sha256 < {oc-complete-name}.tar.bz2
 ----
 
 . You can also verify the PGP signature:

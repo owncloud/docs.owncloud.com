@@ -488,7 +488,7 @@ Replace the URL from the example with the actual URL from the download page.
 +
 [source,bash,subs="attributes+"]
 ----
-wget {client-download-url}/download/v{client-version}/{ini_name}-{client-version}.{oc_client-build}-x86_64.AppImage
+wget {client-download-url}/download/v{client-version}/{ini_name}-{client-version-appimage}.AppImage
 ----
 endif::[]
 
