@@ -4,7 +4,7 @@ ifeval::["{targetbuild}" == "oc"]
 :ini_name: ownCloud
 :ini_rev_domain: com.owncloud.desktopclient
 :url-version: {page-component-version}
-:client-version-appimage: {client-version}-x86_64
+:client-version-appimage: {client-version}.{oc_client-build}-x86_64
 endif::[]
 
 ifeval::["{targetbuild}" == "kw"]

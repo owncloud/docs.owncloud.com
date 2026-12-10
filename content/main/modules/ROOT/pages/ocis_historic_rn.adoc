@@ -292,10 +292,10 @@ docker pull owncloud/ocis-rolling:latest
 The binary files to download are now separated to clearly distinguish between production and rolling.
 
 * *Production* +
-can be downloaded from: https://download.owncloud.com/ocis/ocis/stable/[, window=_blank]
+can be downloaded from: https://github.com/owncloud/ocis/releases[, window=_blank]
 
 * *Rolling* +
-can be downloaded from: https://download.owncloud.com/ocis/ocis/rolling/[, window=_blank]
+can be downloaded from: https://github.com/owncloud/ocis/releases[, window=_blank]
 
 [#6-0-0-secure-view]
 [discrete]
@@ -2694,9 +2694,9 @@ The single binary is the best option to test the new Infinite Scale 1.0.0 Techni
 
 1. Download the binary +
     **Linux** +
-    `curl https://download.owncloud.com/ocis/ocis/1.0.0/ocis-1.0.0-linux-amd64 -o ocis` +
+    `curl -L https://github.com/owncloud/ocis/releases/download/v1.0.0/ocis-1.0.0-linux-amd64 -o ocis` +
     **MacOS** +
-    `curl https://download.owncloud.com/ocis/ocis/1.0.0/ocis-1.0.0-darwin-amd64 -o ocis`
+    `curl -L https://github.com/owncloud/ocis/releases/download/v1.0.0/ocis-1.0.0-darwin-amd64 -o ocis`
 
 2. Make it executable +
     `chmod +x ocis`

@@ -18,7 +18,8 @@
 :appimagelauncher-url: https://docs.appimage.org/introduction/software-overview.html#ref-appimagelauncher
 :install-appimagelauncher-url: https://github.com/TheAssassin/AppImageLauncher/wiki
 :install-shell-integration-url: https://github.com/owncloud/client-desktop-install-shell-integration
-:client-download-url: https://download.owncloud.com/desktop/ownCloud/stable/
+:client-download-url: https://github.com/owncloud/client/releases
+:client-linux-repo-url: https://packages.owncloud.com/desktop
 
 // evaluate the url version which is either the
 // * branch name when it is a stable branch or
@@ -237,7 +238,7 @@ cd ~/Applications
 +
 [source,bash,subs="attributes+"]
 ----
-wget {client-download-url}{url-version}/linux-appimage/ownCloud-{client-version-appimage}.AppImage
+wget {client-download-url}/download/v5.3.2/ownCloud-{client-version-appimage}.AppImage
 ----
 
 * The following steps are only necessary when the AppImageLauncher is _not_ used:
@@ -274,7 +275,7 @@ If curl is not available or you are not sure or want to read more, see {install-
 
 == Customizing the Windows Installation
 
-If you just want to install the ownCloud Desktop App on your local system, you can simply {client-download-url}{url-version}/win/[download,window=_blank] and launch the relevant `.msi` file and configure it in the wizard that pops up. For the examples below, the x64 installer is used.
+If you just want to install the ownCloud Desktop App on your local system, you can simply {client-download-url}[download,window=_blank] and launch the relevant `.msi` file and configure it in the wizard that pops up. For the examples below, the x64 installer is used.
 
 === Microsoft GPO (Group Policy Object) Installer
 
