@@ -1,0 +1,109 @@
+= Rebuild Received Shares
+:toc: right
+:description: Rebuild the received.json of one user from the space share files when the file is stuck in processing or broken. Use only on request and under supervision of ownCloud support.
+
+Rebuild the received shares of one user.
+
+WARNING: Use this command with absolute care. It is not intended to play around and should only be used on request and under supervision of ownCloud support.
+
+include::partial$/maintenance/ocis-shares-cli.adoc[]
+
+== Command Details
+
+Use this command in these cases:
+
+* The `received.json` of a user is stuck in processing, and the upload file `uploads/<blob id>` does not exist. Then the xref:maintenance/commands/move-stuck-uploads.adoc[Move Stuck Uploads] command cannot repair the node. The user then sees no received shares.
+* The `received.json` is not processing, but its download fails, for example because the blob is missing. Depending on the version, the sharing service then returns HTTP 500 for the received shares of the user, or it treats the file as absent. In the second case, the user sees no user shares, and the list returns HTTP 200.
+* The `received.json` can be downloaded, but it is empty or it is not valid JSON. The sharing service then cannot read the received shares of the user.
+
+.Usage:
+
+[source,bash]
+----
+ocis shares rebuild-received --user-id <user id> --mode reset --auto-accept-default=<true|false> [--accept-group-shares] [--dry-run=false]
+----
+
+Run the command in a pod with the configuration of the sharing service, for example a pod of the sharing service. The command uses the jsoncs3 share manager configuration, the gateway, and the settings service. It needs the service account (`OCIS_SERVICE_ACCOUNT_ID`, `OCIS_SERVICE_ACCOUNT_SECRET`). The frontend uses the same service account for the share auto-accept.
+
+The command does these steps:
+
+. It reads the state of `users/<user id>/received.json` in the share manager metadata.
+. It checks the guards of the mode.
+** In `reset` mode, the node must be older than `--min-age`. The node must be processing, or the file must be broken. The file is broken when the blob is missing, or when the content is not valid JSON, for example an empty file. A missing blob gives a download error "not found" with the path of the data URL. Another read error, for example HTTP 500 or a timeout, does not show a broken file. The file can be healthy, so the command stops with exit code `3`. Run the command again later.
+** In `missing` mode, the node must not be processing, and the command must be able to read it.
+. It gets the auto-accept setting of the user. The setting is the user value of `auto-accept-shares`. When the user has no value, the setting is `--auto-accept-default`. The frontend uses the same rule for a new share. When the auto-accept is off, the command refuses `--accept-group-shares`.
+. It reads all space share files. It prints one line for each storage, and a counter line every 100 files and at the end. It keeps the user shares of the user, and the group shares of the current groups of the user. It does not keep expired shares. In `missing` mode, it does not keep the shares that are already in `received.json`.
+. It prints the plan: the auto-accept setting and its source, the number of user shares, the number of group shares, and for each share in the plan the type, the share ID, the resource ID and the creation time. It does not print resource names. Without `--accept-group-shares`, the group shares are counted, but they are not in the plan. A dry run stops here.
+. In `reset` mode, it overwrites `received.json` with an empty document.
+** If the node was not processing, the command first reads the node again. If this read succeeds and the content is valid, the first failure was a short storage failure, and the command stops with exit code `2`. If this read fails with an error that does not show a broken file, the command stops with exit code `3`.
+** The upload has the etag from step 1 as a condition, so the command never overwrites a node that changed. The upload also removes the processing marker.
+. It writes each share through the gateway, the oldest share first. When the server refuses one share, the command prints `failed <share id>` and continues with the next share. When the gateway cannot be reached, the command stops.
+** When the auto-accept is on, the command accepts the share. The server computes the mount point with the same rule as the auto-accept. A share to a resource that does not exist is skipped.
+** When the auto-accept is off, the command writes the share as pending without a mount point. The share manager does the same for a new share. The user can then accept the share. The server does not read the resource, so a share to a resource that does not exist is also written as pending. The user does not see it.
+. It reads `received.json` and the received shares of the user again, and checks the state of each written share. The sharing service never lists a denial share, so the command checks a denial share only in `received.json`.
+. It prints one JSON line with the counts and the etags. The line has no names.
+
+The command never creates the metadata space. If the provider at `SHARING_USER_JSONCS3_PROVIDER_ADDR` does not have the space, the command stops with exit code `3`.
+
+== Data That the Command Does Not Restore
+
+* Renamed mount points get the current resource name again.
+* Declined shares and hidden shares come back as accepted and visible. When the auto-accept is off, they come back as pending.
+* Without `--accept-group-shares`, the group shares of the user are pending after the command. The web UI shows them as pending, and the desktop client does not sync them. The user can accept them again.
+* The command never changes the group or the other members of the group.
+
+== Options
+
+[source,bash]
+----
+ocis shares rebuild-received -h
+NAME:
+   ocis shares rebuild-received - Rebuild the received.json of one user from the space share files
+
+USAGE:
+   ocis shares rebuild-received [command options]
+
+OPTIONS:
+   --user-id value                 the opaque ID of the user
+   --mode value                    'reset' for a stuck received.json, 'missing' for a healthy one (default: "missing")
+   --dry-run                       only print the plan. Set --dry-run=false to write (default: true)
+   --accept-group-shares           also accept the group shares of the current groups of the user (default: false)
+   --auto-accept-default           the instance default of the share auto-accept [$FRONTEND_AUTO_ACCEPT_SHARES]
+   --min-age value                 in reset mode, refuse a node that changed less than this time ago (default: 24h0m0s)
+   --verbose, -v                   print a line for each space share file before the read (default: false)
+   --service-account-id value      ID of the service account [$OCIS_SERVICE_ACCOUNT_ID]
+   --service-account-secret value  secret of the service account [$OCIS_SERVICE_ACCOUNT_SECRET]
+   --help, -h                      show help
+----
+
+.Notes:
+
+* `--user-id` value (required) +
+The opaque ID of one user. The command has no option for all users.
+
+* `--mode` value (default: `missing`) +
+`reset` for a stuck `received.json`. `missing` for a healthy `received.json`, for example to continue a stopped run.
+
+* `--auto-accept-default` value (required) +
+The instance default of the share auto-accept. Use the value of `FRONTEND_AUTO_ACCEPT_SHARES` of the frontend service. The command also reads the environment variable `FRONTEND_AUTO_ACCEPT_SHARES`. The command uses this value only when the user has no value for the setting `auto-accept-shares`.
+
+* `--accept-group-shares` (default: `false`) +
+Also accept the group shares of the current groups of the user. Note: the auto-accept accepts a group share only for the members at share creation time. A user who joined the group later had the share as pending. With this option, the command accepts such a share too. When the auto-accept is off for the user, the command refuses this option.
+
+* `--dry-run` (default: `true`) +
+Only print the plan. +
+Note: This is a safety measure. You must specify `--dry-run=false` for the command to be effective.
+
+* `--verbose`, `-v` (default: `false`) +
+Print a line for each space share file before the command reads it. If a read hangs, the last line names the file.
+
+* `--min-age` value (default: `24h`) +
+In `reset` mode, refuse a node that changed less than this time ago. A running upload has the same state.
+
+== Exit Codes
+
+* `0`: done, or the dry run built a valid plan.
+* `2`: a guard failed. Nothing changed.
+* `3`: the plan failed, for example the command cannot read a space share file, or the metadata space does not exist. Also: `received.json` is not processing, and its read fails with a storage error. Nothing changed.
+* `4`: a write failed after the reset. The output shows the written shares and the failed shares. Remove the cause of the failure, then run the command again with `--mode missing`. That run writes only the shares that are not in `received.json`.
+* `5`: the reset failed. The command wrote no share. The node can still be processing, so run the command again with `--mode reset`.

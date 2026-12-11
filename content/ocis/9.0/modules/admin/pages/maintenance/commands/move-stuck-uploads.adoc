@@ -9,13 +9,39 @@ include::partial$/maintenance/ocis-shares-cli.adoc[]
 
 == Command Details
 
-In some cases of saturated disk usage, Infinite Scale metadata may become stuck. This can occur when file metadata is being moved to its final destination after file operations. This issue was primarily seen with shares, where uploaded files could not be accessed. The required filename parameter aligns with Infinite Scale's internal processes and is used to complete the formerly stuck move action.
+An upload to the share manager metadata writes the node first and the blob after. If the upload stops between these two steps, the node points to a blob that does not exist, and the node keeps a processing marker. The share manager then cannot read the file, for example `received.json`. The command finds these nodes. For each node, it uses the upload file `uploads/<blob id>`, if this file still exists.
+
+Run the command in a pod of the storage-system service. The `-p` (`--basepath`) value is the Infinite Scale base data path. The command uses `<basepath>/storage/metadata`.
+
+For each node with a missing blob, the command does these steps:
+
+. It skips the node if another upload changed the node.
+. It skips the node if the node is younger than `--min-age`.
+. It compares the size and the checksums of the upload file with the node. If they do not match, it skips the node.
+. It moves the upload file to the blob path and removes the processing marker of the node.
+
+The command also finds the nodes whose blob exists, but that still have the marker `processing:<blob id>`. An earlier run leaves this state when it moved the blob, but could not remove the marker, for example because the cache store was down. For each such node, the command does these steps:
+
+. It skips the node if the node is younger than `--min-age`.
+. It compares the size and the checksums of the blob with the node. If they do not match, it skips the node.
+. It removes the processing marker of the node. It does not change the blob.
+
+When the command reports that the processing marker remains, run the command again.
+
+To remove the marker, the command needs the configuration of the storage-system service. The storage-system root (`STORAGE_SYSTEM_OCIS_ROOT`) must be `<basepath>/storage/metadata`. If it is not, the command stops. If the cache store of the storage-system service is `memory`, each pod has its own cache. Then restart the storage-system pods after the command, or wait for the cache TTL.
 
 .Usage:
 
 [source,bash]
 ----
-ocis shares -h move-stuck-upload-blobs
+ocis shares move-stuck-upload-blobs [--dry-run=false] -p /var/lib/ocis
+----
+
+.Options:
+
+[source,bash]
+----
+ocis shares move-stuck-upload-blobs -h
 NAME:
    ocis shares move-stuck-upload-blobs - Move stuck upload blobs to the jsoncs3 share-manager metadata
 
@@ -23,9 +49,10 @@ USAGE:
    ocis shares move-stuck-upload-blobs [command options]
 
 OPTIONS:
-   --dry-run                   Dry run mode enabled (default: false)
-   --basepath value, -p value  the basepath of the decomposedfs (e.g. /var/tmp/ocis/storage/users)
+   --dry-run                   only print what the command would change (default: true)
+   --basepath value, -p value  the oCIS base data path (e.g. /var/lib/ocis). The command uses <basepath>/storage/metadata
    --filename value            File to move from uploads/ to share manager metadata blobs/ (default: "received.json")
+   --min-age value             skip nodes that changed less than this time ago. A running upload has the same state for a short time (default: 1h0m0s)
    --verbose, -v               Verbose logging enabled (default: false)
    --help, -h                  show help
 ----
@@ -38,3 +65,16 @@ Note: This is a safety measure. You must specify `--dry-run=false` for the comma
 
 * `--filename` value (default: "received.json") +
 File to move from `uploads/` to share manager metadata `blobs/`
+
+* `--min-age` value (default: `1h`) +
+Skip nodes that changed less than this time ago. A running upload has the same state for a short time.
+
+.Exit codes:
+
+A dry run uses the same codes.
+
+* `0`: no node is still stuck. Each node is repaired, would be repaired in a dry run, or another upload changed it.
+* `1`: the command failed for a node.
+* `2`: at least one node is still stuck. The outcome of the node is `upload-not-found`, `size-mismatch`, `checksum-mismatch` or `too-young`.
+** For `upload-not-found` on `received.json`, use the xref:maintenance/commands/rebuild-received.adoc[Rebuild Received Shares] command.
+** For `too-young`, run the command again later.
