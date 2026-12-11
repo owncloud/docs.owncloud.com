@@ -48,6 +48,12 @@ In some cases of saturated disk usage, Infinite Scale metadata may become stuck.
 
 WARNING: Use this command with absolute care. It is not intended to play around and should only be used on request and under supervision of ownCloud support.
 
+=== Rebuild the Received Shares of a User
+
+When the `received.json` of a user is stuck in processing and the upload file does not exist, the xref:maintenance/commands/move-stuck-uploads.adoc[Move Stuck Uploads] command cannot repair it. Use the xref:maintenance/commands/rebuild-received.adoc[Rebuild Received Shares] command in this case.
+
+WARNING: Use this command with absolute care. It is not intended to play around and should only be used on request and under supervision of ownCloud support.
+
 === Reset Password for IDM Users
 
 If you need to reset the password for the admin, a service account or an ordinary user that is handled via the IDM service from the command line, see the xref:{s-path}/idm.adoc#resetting-lost-passwords[Resetting Lost Passwords] section in the IDM service for more details.
