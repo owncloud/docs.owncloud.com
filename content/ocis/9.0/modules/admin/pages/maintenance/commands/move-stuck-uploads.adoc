@@ -28,6 +28,8 @@ The command also finds the nodes whose blob exists, but that still have the mark
 
 When the command reports that the processing marker remains, run the command again.
 
+The command reads only the root and the cache settings of the storage-system service. It does not need the secrets of this service, for example `OCIS_SYSTEM_USER_API_KEY`. A dry run checks the configuration as the real run does.
+
 To remove the marker, the command needs the configuration of the storage-system service. The storage-system root (`STORAGE_SYSTEM_OCIS_ROOT`) must be `<basepath>/storage/metadata`. If it is not, the command stops. If the cache store of the storage-system service is `memory`, each pod has its own cache. Then restart the storage-system pods after the command, or wait for the cache TTL.
 
 .Usage:
