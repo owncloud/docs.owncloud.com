@@ -10,6 +10,8 @@ WARNING: Use this command with absolute care. It is not intended to play around 
 This error has no impact and can be neglected.
 
 
+NOTE: The command writes the share ID to the received shares index of a group. It also removes the wrong IDs that earlier runs wrote to this index. These IDs have no share part.
+
 [source,bash]
 ----
 NAME:
